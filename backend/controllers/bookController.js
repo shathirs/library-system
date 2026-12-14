@@ -4,15 +4,93 @@ const Book = require("../models/Book");
 // Get all books
 const getBooks = async (req, res) => {
   try {
-    const books = await Book.find();
+    const { 
+        search, category, format, availability = "all", page = 1, limit = 10 } = req.query;
+
+    // Validate page and limit
+    const currentPage = Number(page);
+    const pageSize = Number(limit);
+
+    if (
+        !Number.isInteger(currentPage) || currentPage < 1 ||
+        !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid page or limit value. Page and limit must be positive integers, and limit must not exceed 100."
+        });
+    }
+
+    // Validate Category
+    const allowedCategories = ["Fiction", "Non-Fiction", "Academic", "Comics"];
+    if (category && !allowedCategories.includes(category)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid category"
+        });
+    }
+
+    // New Validate Format
+    const allowedFormats = ["Hardcover", "Paperback", "E-Book"];
+    if (format && !allowedFormats.includes(format)) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid format"
+        });
+    }
+
+    const filter = {};
+
+    // Search filter by title, author, or description
+    if (search && search.trim()) {
+        filter.$text = { $search: search.trim() };
+    };
+
+    // Category filter
+    if (category) {
+        filter.category = category;
+    }
+
+    // Filter by available format
+    if (format) {
+        filter.availableFormats = format;
+    }
+
+    // Filter books that have available copies
+    if (availability === "available") {
+        filter.availableCopies = {
+            $gt: 0
+        };
+    }
+
+    // Count total books matching the filter
+    const totalBooks = await Book.countDocuments(filter);
+
+    // Calculate how many books to skip
+    const skip = (currentPage - 1) * pageSize;
+
+    // Fetch books with pagination
+    const books = await Book.find(filter)
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(pageSize);
+
+    // Return paginated response
     res.status(200).json({
-      success: true,
-      data: books
+        success: true,
+        totalBooks,
+        currentPage,
+        totalPages: Math.ceil(totalBooks / pageSize),
+        pageSize,
+        count: books.length,
+        books
     });
+
   } catch (error) {
+    console.error("Error retrieving books:", error.message);
     res.status(500).json({
-      success: false,
-      message: "Unable to retrieve books"
+        success: false,
+        message: "Unable to retrieve books"
     });
   }
 };
@@ -141,7 +219,7 @@ const updateBook = async (req, res) => {
 
         res.status(400).json({
             success: false,
-            messafe: error.message
+            message: error.message
         });
     }
 };
