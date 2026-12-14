@@ -18,8 +18,11 @@ app.use(express.urlencoded({ extended: true }));
 
 // Authentication Routes
 const authRoutes = require("./routes/authRoutes");
-
 app.use("/api/auth", authRoutes);
+
+// Book Routes
+const bookRoutes = require("./routes/bookRoutes");
+app.use("/api/books", bookRoutes);
 
 // Test API route
 app.get("/", (req, res) => {
