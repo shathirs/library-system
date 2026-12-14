@@ -19,6 +19,7 @@
     "express": "^5.3.0",
     "gridfs-stream": "^1.1.1",
     "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.10.0",
     "mongoose": "^9.13.4",
     "multer": "^2.5.0",
     "multer-gridfs-storage": "^6.2.3",

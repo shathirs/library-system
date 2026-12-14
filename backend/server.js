@@ -2,6 +2,7 @@ const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const connectDB = require("./config/db");
+const { initializeGridFS } = require("./config/gridfs");
 const mongoose = require("mongoose");
 
 dotenv.config();
@@ -36,6 +37,7 @@ app.get("/", (req, res) => {
 const startServer = async () => {
     try {
         await connectDB();
+        initializeGridFS();
         const PORT = process.env.PORT || 5000;
         app.listen(PORT, () => {
             console.log(`Server is running on port ${PORT}`);
