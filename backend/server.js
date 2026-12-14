@@ -1,0 +1,41 @@
+const express = require("express");
+const dotenv = require("dotenv");
+const cors = require("cors");
+const connectDB = require("./config/db");
+const mongoose = require("mongoose");
+
+dotenv.config();
+
+const app = express();
+
+// Middleware
+app.use(cors({
+    origin: process.env.CLIENT_URL,
+}));
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Test API route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Library Rental Management API is running!"
+  });
+});
+
+// Connect to MongoDB
+const startServer = async () => {
+    try {
+        await connectDB();
+        const PORT = process.env.PORT || 5000;
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Error starting server:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
