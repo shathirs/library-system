@@ -1,0 +1,190 @@
+const mongoose = require("mongoose");
+const Book = require("../models/Book");
+
+// Get all books
+const getBooks = async (req, res) => {
+  try {
+    const books = await Book.find();
+    res.status(200).json({
+      success: true,
+      data: books
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve books"
+    });
+  }
+};
+
+// Get a single book by ID
+const getBookById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)){
+            return res.status(400).json({
+                success: false,
+                message: "Invalid book ID"
+            });
+        }
+
+        const book = await Book.findById(id);
+        
+        if (!book) {
+            return res.status(404).json({
+                success: false,
+                message: "Book not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            book
+        });
+
+    } catch (error) {
+        console.error("Error retrieving book:", error.message);
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve book"
+        });
+    }
+};
+
+// Create a new book
+const createBook = async (req, res) => {
+    try {
+        const { title, author, description, category, format, availableFormats, availableCopies} = req.body;
+
+        if (!title || !author || !description || !category || !format || !availableCopies === undefined)
+            {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide all required fields"
+                });
+            } 
+
+            const book = await Book.create({
+                title,
+                author,
+                description,
+                category,
+                format,
+                availableFormats: availableFormats || [format],
+                availableCopies
+            });
+
+            res.status(201).json({
+                success: true,
+                message: "Book created successfully",
+                book
+            });
+    } catch (error) {
+        console.error("Error creating book:", error.message);
+
+        res.status(400).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+// Update a book by ID
+const updateBook = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid book ID"
+            });
+        }
+
+        const allowedFields = ["title", "author", "description", "category", "format", "availableFormats", "availableCopies"];
+        const updates = {};
+
+        for (const field of allowedFields) {
+            if (req.body[field] !== undefined) {
+                updates[field] = req.body[field];
+            }
+        }
+
+        if (Object.keys(updates).length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "No valid fields provided for update"
+            });
+        }
+
+        const book = await Book.findByIdAndUpdate(
+            id,
+            { $set: updates },
+            { new: true, runValidators: true }
+        );
+
+        if (!book) {
+            return res.status(404).json({
+                success: false,
+                message: "Book not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Book updated successfully",
+            book
+        });
+    } catch (error) {
+        console.error("Error updating book:", error.message);
+
+        res.status(400).json({
+            success: false,
+            messafe: error.message
+        });
+    }
+};
+
+// Delete a book by ID
+const deleteBook = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid book ID"
+            });
+        }
+
+        const book = await Book.findByIdAndDelete(id);
+
+        if (!book) {
+            return res.status(404).json({
+                success: false,
+                message: "Book not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Book deleted successfully"
+        });
+    } catch (error) {
+        console.error("Error deleting book:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to delete book"
+        });
+    }
+};
+
+module.exports = {
+    getBooks,
+    getBookById,
+    createBook,
+    updateBook,
+    deleteBook
+};
