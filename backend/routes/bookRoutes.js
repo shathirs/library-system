@@ -7,7 +7,8 @@ const {
   createBook,
   updateBook,
   deleteBook,
-  uploadBookCover
+  uploadBookCover,
+  getBookCover
 } = require("../controllers/bookController");
 
 const upload = require("../middleware/uploadMiddleware");
@@ -15,14 +16,17 @@ const upload = require("../middleware/uploadMiddleware");
 // GET /api/books
 router.get("/", getBooks);
 
-// GET /api/books/:id
-router.get("/:id", getBookById);
-
 // POST /api/books
 router.post("/", createBook);
 
 // POST /api/books/:id/cover
 router.post("/:id/cover", upload.single("cover"), uploadBookCover);
+
+// GET /api/books/:id/cover
+router.get("/:id/cover", getBookCover);
+
+// GET /api/books/:id
+router.get("/:id", getBookById);
 
 // PUT /api/books/:id
 router.put("/:id", updateBook);

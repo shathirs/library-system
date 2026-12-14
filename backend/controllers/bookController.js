@@ -350,11 +350,101 @@ const uploadBookCover = async (req, res) => {
   }
 };
 
+// Get a book cover image from MongoDB GridFS
+const getBookCover = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Validate book ID
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid book ID"
+      });
+    }
+
+    // Find the book
+    const book = await Book.findById(id);
+
+    if (!book) {
+      return res.status(404).json({
+        success: false,
+        message: "Book not found"
+      });
+    }
+
+    // Check whether the book has a cover
+    if (!book.coverImageId) {
+      return res.status(404).json({
+        success: false,
+        message: "Book cover image not found"
+      });
+    }
+
+    // Get GridFS bucket
+    const bucket = getGridFSBucket();
+
+    // Find image information in GridFS
+    const files = await bucket.find({
+      _id: book.coverImageId
+    }).toArray();
+
+    if (files.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Image does not exist in GridFS"
+      });
+    }
+
+    const file = files[0];
+
+    // Set response headers
+    res.set(
+      "Content-Type",
+      file.metadata?.contentType || "application/octet-stream"
+    );
+
+    res.set("Content-Disposition", "inline");
+
+    // Download image from GridFS
+    const downloadStream = bucket.openDownloadStream(
+      book.coverImageId
+    );
+
+    // Handle download errors
+    downloadStream.on("error", (error) => {
+      console.error("Image download error:", error);
+
+      if (!res.headersSent) {
+        res.status(500).json({
+          success: false,
+          message: "Unable to retrieve book cover"
+        });
+      } else {
+        res.destroy(error);
+      }
+    });
+
+    // Send image to client
+    downloadStream.pipe(res);
+
+  } catch (error) {
+    console.error("Book cover retrieval error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve book cover"
+    });
+  }
+};
+
+
 module.exports = {
     getBooks,
     getBookById,
     createBook,
     updateBook,
     deleteBook,
-    uploadBookCover
+    uploadBookCover,
+    getBookCover
 };
