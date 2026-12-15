@@ -204,9 +204,61 @@ const updateCartItem = async (req, res) => {
     }
 };
 
+// Delete cart item
+const deleteCartItem = async (req, res) => {
+    try {
+        const { itemId } = req.params;
+
+        if(!mongoose.isValidObjectId(itemId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid cart item ID"
+            });
+        }
+
+        // Find the user's cart
+        const cart = await Cart.findOne({ user: req.userId });
+
+        if (!cart) {
+            return res.status(404).json({
+                success: false,
+                message: "Cart not found"
+            });
+        }
+
+        // Find cart item
+        const cartItem = cart.items.id(itemId);
+
+        if (!cartItem) {
+            return res.status(404).json({
+                success: false,
+                message: "Cart item not found"
+            });
+        }
+
+        // Remove the item from the cart
+        cartItem.deleteOne();
+        await cart.save();
+        await cart.populate("items.book");
+
+        res.status(200).json({
+            success: true,
+            message: "Book removed from cart successfully",
+            cart
+        });
+    } catch (error) {
+        console.error("Delete cart item error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to remove book from cart"
+        });
+    }
+};
 
 module.exports = {
     addToCart,
     getCart,
-    updateCartItem
+    updateCartItem,
+    deleteCartItem
 };
