@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 const Cart = require("../models/Cart");
 const Order = require("../models/Order");
 const Book = require("../models/Book");
+const User = require("../models/User");
+const { sendRentalConfirmation } = require("../utils/sendEmail");
 
 // Sample rental pricing (LKR)
 const RENTAL_FEE_PER_BOOK = 500;
@@ -118,22 +120,38 @@ const checkout = async (req, res) => {
         });
 
         // Get the completed order
-        const order = await Order.findById(createOrderId)
-        .populate("items.book");
+        const order = await Order.findById(createdOrderId)
+        .populate("items.book")
 
+        // User's email address
+        const user = await User.findById(req.userId)
+        .select("name email");
+
+        let emailSent = false;
+        try{
+            if (user) {
+                await sendRentalConfirmation(user, order);
+                emailSent = true;
+                console.log("Rental confirmation email sent successfully");
+            }
+        } catch (emailError) {
+            console.error("Email sending failed:", emailError.message);
+        }
+
+        // Send checkout response
         res.status(201).json({
             success: true,
             message: "Checkout completed successfully",
+            emailSent,
             order
         });
-
     } catch (error) {
         console.error("Checkout error:", error);
         res.status(error.statusCode || 500).json({
             success: false,
             message: error.message || "Checkout failed"
         });
-
+        
     } finally {
         await session.endSession();
     }
