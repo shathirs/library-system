@@ -29,6 +29,10 @@ app.use("/api/books", bookRoutes);
 const cartRoutes = require("./routes/cartRoutes");
 app.use("/api/cart", cartRoutes);
 
+// Order Routes
+const orderRoutes = require("./routes/orderRoutes");
+app.use("/api/orders", orderRoutes);
+
 // Test API route
 app.get("/", (req, res) => {
   res.status(200).json({
