@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 const Book = require("../models/Book");
+const { Readable } = require("stream");
+const { getGridFSBucket } = require("../config/gridfs");
 
 // Get all books
 const getBooks = async (req, res) => {
@@ -259,10 +261,190 @@ const deleteBook = async (req, res) => {
     }
 };
 
+
+// Upload a book cover image to MongoDB GridFS
+const uploadBookCover = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Check book ID
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid book ID"
+      });
+    }
+
+    // Check whether an image was uploaded
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload a book cover image"
+      });
+    }
+
+    // Find the book
+    const book = await Book.findById(id);
+
+    if (!book) {
+      return res.status(404).json({
+        success: false,
+        message: "Book not found"
+      });
+    }
+
+    // Get GridFS bucket
+    const bucket = getGridFSBucket();
+
+    // Create a GridFS upload stream
+    const uploadStream = bucket.openUploadStream(
+      `${Date.now()}-${req.file.originalname}`,
+      {
+        metadata: {
+          contentType: req.file.mimetype,
+          bookId: book._id
+        }
+      }
+    );
+
+    // Upload image buffer to GridFS
+    const fileId = await new Promise((resolve, reject) => {
+      uploadStream.on("finish", () => {
+        resolve(uploadStream.id);
+      });
+
+      uploadStream.on("error", reject);
+
+      Readable.from(req.file.buffer).pipe(uploadStream);
+    });
+
+    // Save GridFS file ID in Book collection
+    const oldCoverImageId = book.coverImageId;
+
+    book.coverImageId = fileId;
+    await book.save();
+
+    // Delete previous cover after successfully saving the new one
+    if (oldCoverImageId) {
+      try {
+        await bucket.delete(oldCoverImageId);
+      } catch (deleteError) {
+        console.error("Unable to delete previous cover:", deleteError.message);
+      }
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Book cover uploaded successfully",
+      coverImageId: fileId
+    });
+
+  } catch (error) {
+    console.error("Book cover upload error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to upload book cover",
+      error: error.message
+    });
+  }
+};
+
+// Get a book cover image from MongoDB GridFS
+const getBookCover = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Validate book ID
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid book ID"
+      });
+    }
+
+    // Find the book
+    const book = await Book.findById(id);
+
+    if (!book) {
+      return res.status(404).json({
+        success: false,
+        message: "Book not found"
+      });
+    }
+
+    // Check whether the book has a cover
+    if (!book.coverImageId) {
+      return res.status(404).json({
+        success: false,
+        message: "Book cover image not found"
+      });
+    }
+
+    // Get GridFS bucket
+    const bucket = getGridFSBucket();
+
+    // Find image information in GridFS
+    const files = await bucket.find({
+      _id: book.coverImageId
+    }).toArray();
+
+    if (files.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Image does not exist in GridFS"
+      });
+    }
+
+    const file = files[0];
+
+    // Set response headers
+    res.set(
+      "Content-Type",
+      file.metadata?.contentType || "application/octet-stream"
+    );
+
+    res.set("Content-Disposition", "inline");
+
+    // Download image from GridFS
+    const downloadStream = bucket.openDownloadStream(
+      book.coverImageId
+    );
+
+    // Handle download errors
+    downloadStream.on("error", (error) => {
+      console.error("Image download error:", error);
+
+      if (!res.headersSent) {
+        res.status(500).json({
+          success: false,
+          message: "Unable to retrieve book cover"
+        });
+      } else {
+        res.destroy(error);
+      }
+    });
+
+    // Send image to client
+    downloadStream.pipe(res);
+
+  } catch (error) {
+    console.error("Book cover retrieval error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve book cover"
+    });
+  }
+};
+
+
 module.exports = {
     getBooks,
     getBookById,
     createBook,
     updateBook,
-    deleteBook
+    deleteBook,
+    uploadBookCover,
+    getBookCover
 };
