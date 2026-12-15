@@ -151,12 +151,36 @@ const checkout = async (req, res) => {
             success: false,
             message: error.message || "Checkout failed"
         });
-        
+
     } finally {
         await session.endSession();
     }
 };
 
+// Get all orders
+const getMyOrders = async (req, res) => {
+    try {
+        const orders = await Order.find({ user: req.userId })
+        .populate("items.book", "title author category format")
+        .sort({ orderDate: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: orders.length,
+            orders
+        });
+
+    } catch (error) {
+        console.error("Get my orders error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve your orders"
+        });
+    }
+};
+
 module.exports = {
-    checkout
+    checkout,
+    getMyOrders
 };
