@@ -1,5 +1,6 @@
 const Cart = require("../models/Cart");
 const Book = require("../models/Book");
+const mongoose = require("mongoose");
 
 const addToCart = async (req, res) => {
     try {
@@ -125,7 +126,87 @@ const getCart = async (req, res) => {
     }
 };
 
+// Update cart item quantity
+const updateCartItem = async (req, res) => {
+    try {
+        const { itemId } = req.params;
+        const { quantity } = req.body;
+
+        if (!mongoose.isValidObjectId(itemId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid cart item ID"
+            });
+        }
+
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            return res.status(400).json({
+                success: false,
+                message: "Quantity must be a positive integer"
+            });
+        }
+
+        const cart = await Cart.findOne({ user: req.userId });
+
+        if (!cart) {
+            return res.status(404).json({
+                success: false,
+                message: "Cart not found"
+            });
+        }
+
+        const cartItem = cart.items.id(itemId);
+
+        if (!cartItem) {
+            return res.status(404).json({
+                success: false,
+                message: "Cart item not found"
+            });
+        }
+
+        const book = await Book.findById(cartItem.book);
+
+        if (!book) {
+            return res.status(404).json({
+                success: false,
+                message: "Book not found"
+            });
+        }
+
+        // Check total quantity of the book in the cart
+        const otherQuantities = cart.items
+            .filter(item => item.book.toString() === book._id.toString() && item._id.toString() !== itemId)
+            .reduce((total, item) => total + item.quantity, 0);
+
+        if (otherQuantities + quantity > book.availableCopies) {
+            return res.status(400).json({
+                success: false,
+                message: "Requested quantity exceeds available copies"
+            });
+        }
+
+        // Update the quantity
+        cartItem.quantity = quantity;
+        await cart.save();
+        await cart.populate("items.book");
+
+        return res.status(200).json({
+            success: true,
+            message: "Cart item updated successfully",
+            cart
+        });
+    } catch (error) {
+        console.error("Update cart item error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to update cart item"
+        });
+    }
+};
+
+
 module.exports = {
     addToCart,
-    getCart
+    getCart,
+    updateCartItem
 };
