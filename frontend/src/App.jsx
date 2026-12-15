@@ -1,33 +1,21 @@
 import { useEffect, useState } from "react";
 import api from "./services/api";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
 
 function App() {
-  const [message, setMessage] = useState("Connecting to backend...");
-
-  useEffect(() => {
-    const testConnection = async () => {
-      try{
-        const response = await api.get("/books", {
-          params: { limit: 100 }
-        });
-
-        setMessage(
-          `Backend connected successfully! Books found: ${response.data.count}`
-        );
-      } catch (error) {
-        console.error("Backend connection error:", error);
-        setMessage("Unable to connect to backend.");
-      }
-    };
-
-    testConnection();
-  }, []);
-
   return (
-    <div>
-      <h1>Library Management System</h1>
-      <p>{message}</p>
-    </div>
+    <BrowserRouter>
+    <Navbar/>
+    
+    <Routes>
+      <Route path="/" element={<Home />} />
+    </Routes>
+
+    <Footer />
+    </BrowserRouter>
   );
 }
 
