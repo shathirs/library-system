@@ -97,6 +97,35 @@ const addToCart = async (req, res) => {
     }
 };
 
+const getCart = async (req, res) => {
+    try {
+        const cart = await Cart.findOne({ user: req.userId }).populate("items.book");
+
+        // If no cart exists, return an empty cart
+        if (!cart) {
+            return res.status(200).json({
+                success: true,
+                message: "Cart is empty",
+                cart: { items: [] }
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "Cart retrieved successfully",
+            cart
+        });
+    } catch (error) {
+        console.error("Get cart error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve cart"
+        });
+    }
+};
+
 module.exports = {
-    addToCart
+    addToCart,
+    getCart
 };
