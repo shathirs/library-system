@@ -9,7 +9,7 @@ const cartItemSchema = new mongoose.Schema({
     },
     format: {
         type: String,
-        enum: ["hardcover", "paperback", "ebook"],
+        enum: ["Hardcover", "Paperback", "E-Book"],
         required: true
     },
     quantity: {
