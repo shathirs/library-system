@@ -151,12 +151,77 @@ const checkout = async (req, res) => {
             success: false,
             message: error.message || "Checkout failed"
         });
-        
+
     } finally {
         await session.endSession();
     }
 };
 
+// Get all orders
+const getMyOrders = async (req, res) => {
+    try {
+        const orders = await Order.find({ user: req.userId })
+        .populate("items.book", "title author category format")
+        .sort({ orderDate: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: orders.length,
+            orders
+        });
+
+    } catch (error) {
+        console.error("Get my orders error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve your orders"
+        });
+    }
+};
+
+// Get details of a single order
+const getOrderById = async (req, res) => {
+    try {
+        const { orderId } = req.params;
+
+        if (!mongoose.isValidObjectId(orderId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid order ID"
+            });
+        }
+
+        // Find order belonging to the logged-in user
+        const order = await Order.findOne({
+            _id: orderId,
+            user: req.userId
+        }).populate("items.book", "title author description category");
+
+        if (!order) {
+            return res.status(404).json({
+                success:false,
+                message: "Order not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            order
+        });
+
+    } catch (error) {
+        console.error("Get order details error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve order details"
+        });
+    }
+};
+
 module.exports = {
-    checkout
+    checkout,
+    getMyOrders,
+    getOrderById
 };
