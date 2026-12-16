@@ -155,6 +155,7 @@ function MyOrders() {
                 <strong>
                   LKR {Number(order.totalFee || 0).toLocaleString("en-US")}
                 </strong>
+                <Link to={`/my-orders/${order._id}`} className="view-order-button">View Details</Link>
               </div>
             </article>
           ))}
