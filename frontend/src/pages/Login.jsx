@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpen, Mail, Lock } from "lucide-react";
 import api from "../services/api";
+import { getGuestCart, saveGuestCart} from "../services/guestCart";
 
 function Login() {
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ function Login() {
       setLoading(true);
       setError("");
 
+      // login user
       const response = await api.post("/auth/login", formData);
 
       const token = response.data.token;
@@ -37,9 +39,45 @@ function Login() {
         return;
       }
 
+      // Store JWT token
       localStorage.setItem("token", token);
 
-      navigate("/my-orders");
+      // Get guest cart items
+      let guestItems = getGuestCart();
+
+      for (const item of guestItems) {
+        try {
+            await api.post("/cart", {
+                bookId: item.book._id,
+                format: item.format,
+                quantity: item.quantity
+            });
+
+            // Remove transferred items from guest cart
+            guestItems = guestItems.filter(
+                (guestItem) => guestItem._id !== item._id
+            );
+
+            saveGuestCart(guestItems);
+        } catch (mergeError) {
+            console.error("Guest cart merge error:", mergeError);
+
+            localStorage.removeItem("token");
+
+            setError(
+                mergeError.response?.data?.message || "Login succeeded, but some guest cart items could not be transferred. Please try logging in again."
+            );
+
+            return;
+        }
+      }
+
+      // Redirect after successful login
+      if (guestItems.length > 0) {
+        navigate("/cart");
+      } else {
+        navigate("/my-orders");
+      }
     } catch (err) {
       console.error("Login error:", err);
 
