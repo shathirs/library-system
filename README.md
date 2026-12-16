@@ -37,6 +37,8 @@ A MERN-stack application for browsing a library catalog and renting books. Visit
 │   │   ├── components/
 │   │   ├── pages/
 │   │   ├── services/
+│   │   ├── styles/     # Page-specific stylesheets imported by main.jsx
+│   │   ├── index.css   # Base, shared site, and home-page styles
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   └── .env.example

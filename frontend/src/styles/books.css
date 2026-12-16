@@ -1,0 +1,160 @@
+/* Browse Books Page */
+
+.books-page {
+  min-height: 70vh;
+}
+
+.books-heading {
+  padding: 65px 7%;
+  text-align: center;
+  background: #edf2e9;
+}
+
+.books-heading h1 {
+  margin-top: 12px;
+  font-family: 'Playfair Display', serif;
+  font-size: 44px;
+}
+
+.books-heading p {
+  margin-top: 12px;
+  color: #687267;
+}
+
+.books-content {
+  padding: 55px 7%;
+}
+
+.books-toolbar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 35px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: white;
+  border: 1px solid #deded5;
+  border-radius: 7px;
+  color: #718071;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 13px 0;
+  border: none;
+  outline: none;
+  font: inherit;
+}
+
+.books-toolbar select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #deded5;
+  border-radius: 7px;
+  background: white;
+  font: inherit;
+  color: #343a34;
+}
+
+.books-results-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.books-results-heading h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+}
+
+.books-results-heading span {
+  color: #777;
+  font-size: 13px;
+}
+
+.books-message {
+  padding: 45px 10px;
+  text-align: center;
+  color: #687267;
+}
+
+.error-message {
+  color: #c24b4b;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 45px;
+}
+
+.pagination button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 17px;
+  border: 1px solid #315b42;
+  border-radius: 7px;
+  background: white;
+  color: #315b42;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination span {
+  font-size: 14px;
+  color: #555;
+}
+
+@media (max-width: 900px) {
+  .books-toolbar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .books-heading {
+    padding: 45px 5%;
+  }
+
+  .books-heading h1 {
+    font-size: 35px;
+  }
+
+  .books-content {
+    padding: 35px 5%;
+  }
+
+  .books-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .books-results-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pagination {
+    gap: 10px;
+  }
+
+  .pagination button {
+    padding: 9px;
+    font-size: 12px;
+  }
+}
