@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { addGuestCartItem } from "../services/guestCart";
 import {
   BookOpen,
   ShoppingCart,
@@ -50,32 +51,40 @@ function BookDetails() {
     setMessage("");
     setError("");
 
-    const token = localStorage.getItem("token");
+    const quantityValue = Number(quantity);
 
-    if (!token) {
-      setError("Please sign in before adding books to your account cart.");
-      return;
+    if (!Number.isInteger(quantityValue) || quantityValue < 1) {
+        setError("Please enter a valid quantity.");
+        return;
+    }
+
+    if (quantityValue > book.availableCopies) {
+        setError("Requested quantity exceeds available stock.");
+        return;
     }
 
     try {
-      setAdding(true);
+        setAdding(true);
+        const token = localStorage.getItem("token");
 
-      await api.post("/cart", {
-        bookId: book._id,
-        format: selectedFormat,
-        quantity: Number(quantity)
-      });
-
-      setMessage("Book added to your cart successfully!");
+        if (token) {
+            await api.post("/cart", {
+                bookId: book._id,
+                format: selectedFormat,
+                quantity: quantityValue
+            });
+            setMessage("Book added to your cart successfully!")
+        } else {
+            addGuestCartItem(book, selectedFormat, quantityValue);
+            setMessage("Book added to your guest cart successfully!");
+        }
     } catch (err) {
-      console.error("Add to cart error:", err);
-
-      setError(
-        err.response?.data?.message ||
-        "Unable to add this book to your cart."
-      );
+        console.error("Add to cart error:", err);
+        setError(
+            err.response?.data?.message || err.message || "Unable to add this book to your cart."
+        );
     } finally {
-      setAdding(false);
+        setAdding(false);
     }
   };
 

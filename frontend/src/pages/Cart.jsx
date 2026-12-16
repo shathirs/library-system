@@ -1,14 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ShoppingCart,
-  Trash2,
-  Plus,
-  Minus,
-  ArrowRight,
-  BookOpen
-} from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, BookOpen } from "lucide-react";
 import api from "../services/api";
+import { getGuestCart, updateGuestCartItem, removeGuestCartItem } from "../services/guestCart";
 
 const RENTAL_FEE = 500;
 
@@ -23,9 +17,16 @@ function Cart() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/cart");
+      const token = localStorage.getItem("token");
 
-      setCartItems(response.data.cart?.items || []);
+      if (token) {
+        // Logged-in user: retrieve cart from MongoDB
+        const response = await api.get("/cart");
+        setCartItems(response.data.cart?.items || []);
+      } else {
+        // Guest use: retrieve cart from LocalStorage
+        setCartItems(getGuestCart());
+      }
     } catch (err) {
       console.error("Cart retrieval error:", err);
       setError(
@@ -42,43 +43,58 @@ function Cart() {
 
   const updateQuantity = async (itemId, quantity) => {
     try {
-      setUpdatingItem(itemId);
+        setUpdatingItem(itemId);
+        setError("");
 
-      await api.put(`/cart/${itemId}`, {
-        quantity
-      });
+        if (!Number.isInteger(quantity) || quantity < 1) {
+            setError("Quantity must be at least 1.");
+            return;
+        }
 
-      await fetchCart();
+        const token = localStorage.getItem("token");
+
+        if (token) {
+            await api.put(`/cart/${itemId}`, { quantity });
+            await fetchCart();
+        } else {
+            const updatedCart = updateGuestCartItem(itemId, quantity);
+            setCartItems(updatedCart);
+        }
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Unable to update quantity."
-      );
+        console.error("Update cart error:", err);
+        setError(
+            err.response?.data?.message || err.message || "Unable to update quantity."
+        );
     } finally {
-      setUpdatingItem("");
+        setUpdatingItem("");
     }
   };
 
   const removeItem = async (itemId) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to remove this book?"
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm("Are you sure you want to remove this book?")) {
+        return;
+    }
 
     try {
-      setUpdatingItem(itemId);
+        setUpdatingItem(itemId);
+        setError("");
 
-      await api.delete(`/cart/${itemId}`);
+        const token = localStorage.getItem("token");
 
-      await fetchCart();
+        if (token) {
+            await api.delete(`/cart/${itemId}`);
+            await fetchCart();
+        } else {
+            const updatedCart = removeGuestCartItem(itemId);
+            setCartItems(updatedCart);
+        }
     } catch (err) {
-      alert(
-        err.response?.data?.message ||
-        "Unable to remove this book."
-      );
+        console.error("Remove cart item error:", err);
+        setError(
+            err.response?.data?.message || "Unable to remove this book."
+        );
     } finally {
-      setUpdatingItem("");
+        setUpdatingItem("");
     }
   };
 
