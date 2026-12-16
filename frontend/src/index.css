@@ -1520,6 +1520,17 @@ a {
   font-size: 14px;
 }
 
+/* New Registration */
+.auth-success {
+  padding: 12px;
+  margin-bottom: 15px;
+  background: #e8f5e9;
+  color: #2e7d32;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+
 .auth-switch {
   text-align: center;
   color: #777;
@@ -1538,5 +1549,33 @@ a {
     padding: 28px 20px;
   }
 }
+
+.register-nav-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid #355b40;
+  border-radius: 6px;
+  color: #355b40;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.register-nav-button:hover {
+  background: #355b40;
+  color: white;
+}
+
+.nav-actions .login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
 
 
