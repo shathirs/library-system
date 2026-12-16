@@ -34,7 +34,7 @@ function Checkout() {
             const response = await api.get("/cart");
             setCartItems(response.data.cart?.items || []);
         } catch (err) {
-            console.error("Cart loading error:". err);
+            console.error("Cart loading error:", err);
             setError("Unable to load your cart.");
         } finally {
             setLoading(false);
