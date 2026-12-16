@@ -67,6 +67,7 @@ function Books(){
                         <option value="Fiction">Fiction</option>
                         <option value="Non-Fiction">Non-Fiction</option>
                         <option value="Academic">Academic</option>
+                        <option value="Comics">Comics</option>
                     </select>
 
                     <select value={format} onChange={(e) => handleFilterChange(setFormat, e.target.value)} >

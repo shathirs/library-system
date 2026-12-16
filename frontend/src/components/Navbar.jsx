@@ -1,23 +1,12 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { BookOpen, ShoppingCart, User, LogOut } from "lucide-react";
 
 function Navbar() {
-  const location = useLocation();
   const navigate = useNavigate();
-
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    Boolean(localStorage.getItem("token"))
-  );
-
-  // Update login status when the user navigates between pages.
-  useEffect(() => {
-    setIsLoggedIn(Boolean(localStorage.getItem("token")));
-  }, [location.pathname]);
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    setIsLoggedIn(false);
     navigate("/");
   };
 

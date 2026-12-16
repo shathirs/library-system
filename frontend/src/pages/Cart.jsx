@@ -7,8 +7,12 @@ import { getGuestCart, updateGuestCartItem, removeGuestCartItem } from "../servi
 const RENTAL_FEE = 500;
 
 function Cart() {
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [cartItems, setCartItems] = useState(() =>
+    localStorage.getItem("token") ? [] : getGuestCart()
+  );
+  const [loading, setLoading] = useState(() =>
+    Boolean(localStorage.getItem("token"))
+  );
   const [error, setError] = useState("");
   const [updatingItem, setUpdatingItem] = useState("");
 
@@ -38,7 +42,37 @@ function Cart() {
   };
 
   useEffect(() => {
-    fetchCart();
+    if (!localStorage.getItem("token")) {
+      return;
+    }
+
+    let active = true;
+
+    const loadCart = async () => {
+      try {
+        const response = await api.get("/cart");
+        if (active) {
+          setCartItems(response.data.cart?.items || []);
+        }
+      } catch (err) {
+        console.error("Cart retrieval error:", err);
+        if (active) {
+          setError(
+            err.response?.data?.message || "Unable to load your cart."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCart();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const updateQuantity = async (itemId, quantity) => {

@@ -3,6 +3,11 @@ import { Link } from "react-router-dom";
 import { BookOpen, CalendarDays, Clock, Package } from "lucide-react";
 import api from "../services/api";
 
+const requestOrders = async () => {
+  const response = await api.get("/orders/my-orders");
+  return response.data.orders || [];
+};
+
 function MyOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,9 +17,8 @@ function MyOrders() {
     try {
       setLoading(true);
       setError("");
+      setOrders(await requestOrders());
 
-      const response = await api.get("/orders/my-orders");
-      setOrders(response.data.orders || []);
     } catch (err) {
       console.error("Fetch orders error:", err);
 
@@ -29,7 +33,34 @@ function MyOrders() {
   };
 
   useEffect(() => {
-    fetchOrders();
+    let active = true;
+
+    requestOrders()
+      .then((result) => {
+        if (active) {
+          setOrders(result);
+        }
+      })
+      .catch((err) => {
+        console.error("Fetch orders error:", err);
+
+        if (active) {
+          if (err.response?.status === 401) {
+            setError("Please sign in to view your rentals.");
+          } else {
+            setError("Unable to retrieve your rentals. Please try again.");
+          }
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const formatDate = (date) => {
@@ -60,7 +91,14 @@ function MyOrders() {
               Sign In
             </Link>
           ) : (
-            <button onClick={fetchOrders} className="orders-browse-button">
+            <button
+              onClick={() => {
+                setLoading(true);
+                setError("");
+                void fetchOrders();
+              }}
+              className="orders-browse-button"
+            >
               Try Again
             </button>
           )}

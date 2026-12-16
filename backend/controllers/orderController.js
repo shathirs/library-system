@@ -14,7 +14,7 @@ const checkout = async (req, res) => {
     const session = await mongoose.startSession();
 
     try {
-        let createOrderId = null;
+        let createdOrderId = null;
 
         await session.withTransaction(async () => {
             const cart = await Cart.findOne({
