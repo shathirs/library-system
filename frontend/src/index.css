@@ -1577,5 +1577,241 @@ a {
   cursor: pointer;
 }
 
+/* Order Details Page */
+
+.order-details-page {
+  padding: 60px 7%;
+  min-height: 70vh;
+  background: #fcfbf8;
+}
+
+.order-details-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.back-orders-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #355b40;
+  text-decoration: none;
+  font-weight: 600;
+  margin-bottom: 35px;
+}
+
+.back-orders-link:hover {
+  color: #243f2c;
+}
+
+.order-details-heading {
+  margin-bottom: 30px;
+}
+
+.order-details-heading h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 38px;
+  margin: 10px 0;
+  color: #26382a;
+}
+
+.order-details-heading p {
+  color: #777;
+}
+
+.order-details-card {
+  background: #fff;
+  border: 1px solid #e9e8e2;
+  border-radius: 14px;
+  padding: 30px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.order-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #eee;
+}
+
+.order-details-header span:first-child {
+  color: #888;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.order-details-header h2 {
+  font-size: 15px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.order-details-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 25px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.order-details-dates > div {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #355b40;
+}
+
+.order-details-dates span,
+.order-details-dates strong {
+  display: block;
+}
+
+.order-details-dates span {
+  color: #888;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.order-details-dates strong {
+  color: #333;
+  font-size: 14px;
+}
+
+.order-details-books {
+  padding: 25px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.order-details-books h2,
+.order-details-payment h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  margin-bottom: 20px;
+  color: #26382a;
+}
+
+.order-details-book {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  margin-bottom: 12px;
+  background: #fafaf7;
+  border-radius: 10px;
+}
+
+.order-details-book-icon {
+  width: 50px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #edf2e9;
+  color: #355b40;
+  border-radius: 7px;
+}
+
+.order-details-book-info h3 {
+  font-size: 15px;
+  margin-bottom: 5px;
+}
+
+.order-details-book-info p,
+.order-details-book-info span {
+  display: block;
+  color: #777;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+.order-details-payment {
+  padding: 25px 0;
+}
+
+.order-details-payment > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 15px;
+  color: #777;
+  font-size: 14px;
+}
+
+.order-details-payment strong {
+  color: #333;
+}
+
+.order-details-payment .order-details-total {
+  padding-top: 18px;
+  border-top: 1px solid #eee;
+  color: #26382a;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.order-details-total strong {
+  color: #355b40;
+}
+
+.order-details-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px;
+  background: #edf5ed;
+  color: #355b40;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.view-order-button {
+  display: inline-block;
+  padding: 9px 16px;
+  background: #355b40;
+  color: white;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.view-order-button:hover {
+  background: #243f2c;
+}
+
+/* Responsive Order Details */
+
+@media (max-width: 600px) {
+  .order-details-page {
+    padding: 35px 5%;
+  }
+
+  .order-details-card {
+    padding: 18px;
+  }
+
+  .order-details-heading h1 {
+    font-size: 30px;
+  }
+
+  .order-details-dates {
+    grid-template-columns: 1fr;
+  }
+
+  .order-details-header {
+    align-items: flex-start;
+  }
+
+  .order-details-payment > div {
+    font-size: 13px;
+  }
+}
+
+
 
 
